@@ -272,3 +272,19 @@ routes:
       strip_prefix: ""
       timeout_secs: 300
       websocket: true
+
+  # holocron-ui dashboard. Private app on 6PN; the Next.js build bakes
+  # basePath=/holocron so the forwarded request path stays intact
+  # (strip_prefix: "" — the UI emits every URL under /holocron). The
+  # UI enforces its own user-session gate via middleware + server
+  # shells, redirecting unauth'd visitors to /holocron/auth/login
+  # which starts an authorization_code flow against jk-auth-server.
+  # websocket: true for the /holocron/api/events SSE stream.
+  - name: "holocron-ui"
+    match:
+      path_prefix: "/holocron"
+    upstream:
+      url: "http://jk-holocron-ui.internal:3000"
+      strip_prefix: ""
+      timeout_secs: 30
+      websocket: true
