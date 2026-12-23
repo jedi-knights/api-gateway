@@ -288,3 +288,46 @@ routes:
       strip_prefix: ""
       timeout_secs: 30
       websocket: true
+
+  # login-ui at the portal path-mount (ADR-0033 Phase 1 portal-on-apex).
+  # The service bakes LOGIN_UI_PORTAL_BASE_PATH=/portal, emits every
+  # URL under /portal, and wraps its mux in http.StripPrefix(/portal)
+  # so routes.go patterns stay unchanged. The gateway forwards the
+  # path intact (strip_prefix: "") — the service strips internally.
+  # Same shape as holocron-ui. See jedi-knights/architecture
+  # docs/portal-on-apex.md for the trajectory.
+  - name: "portal"
+    match:
+      path_prefix: "/portal"
+    upstream:
+      url: "http://jk-login-ui.internal:8087"
+      strip_prefix: ""
+      timeout_secs: 30
+
+  # Portal assets served off the same login-ui origin. Split from the
+  # /portal route only because the /assets/portal prefix does not
+  # share /portal — longest-prefix-wins sort makes both route to the
+  # same upstream.
+  - name: "portal-assets"
+    match:
+      path_prefix: "/assets/portal"
+    upstream:
+      url: "http://jk-login-ui.internal:8087"
+      strip_prefix: ""
+      timeout_secs: 30
+
+  # Apex catch-all — jedi-knights.tech's Hugo static site, served from
+  # jk-apex (caddy:alpine) over 6PN. Longest-prefix-wins sort places
+  # this last; every path not matched by a more-specific route above
+  # falls through to the apex. The route only takes meaningful traffic
+  # once `fly certs add jedi-knights.tech jk-api-gateway` is run and
+  # DNS A/AAAA records on the apex point here — until then this route
+  # is reachable only via jk-api-gateway.fly.dev/ which was previously
+  # a 404.
+  - name: "apex"
+    match:
+      path_prefix: "/"
+    upstream:
+      url: "http://jk-apex.internal:8080"
+      strip_prefix: ""
+      timeout_secs: 10
