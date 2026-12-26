@@ -289,6 +289,21 @@ routes:
       timeout_secs: 30
       websocket: true
 
+  # aurora — personal productivity app (thoughts/journals/planning).
+  # Same shape as holocron-ui: private Next.js app on 6PN that bakes
+  # basePath=/aurora at build time, enforces its own user-session gate
+  # via Auth.js middleware, and starts an authorization_code + PKCE
+  # flow against jk-auth-server via /aurora/sign-in when unauth'd.
+  # OIDC callback lands at /aurora/api/auth/callback/identity-platform.
+  - name: "aurora"
+    match:
+      path_prefix: "/aurora"
+    upstream:
+      url: "http://jk-aurora.internal:3000"
+      strip_prefix: ""
+      timeout_secs: 30
+      websocket: true
+
   # login-ui at the portal path-mount (ADR-0033 Phase 1 portal-on-apex).
   # The service bakes LOGIN_UI_PORTAL_BASE_PATH=/portal, emits every
   # URL under /portal, and wraps its mux in http.StripPrefix(/portal)
