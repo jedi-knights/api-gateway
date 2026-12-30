@@ -304,6 +304,22 @@ routes:
       timeout_secs: 30
       websocket: true
 
+  # kickabout — soccer pickup-game coordinator. One Fly machine runs
+  # Next.js (:3000) + Go API (:8080) side-by-side; external traffic
+  # hits Next, which proxies the public responder API internally. The
+  # Next build bakes basePath=/kickabout; strip_prefix: "" so the
+  # forwarded request path stays intact. Auth.js on the Next side
+  # starts an authorization_code + PKCE flow against the identity
+  # platform; OIDC callback lands at
+  # /kickabout/api/auth/callback/jedi-knights.
+  - name: "kickabout"
+    match:
+      path_prefix: "/kickabout"
+    upstream:
+      url: "http://jk-kickabout.internal:3000"
+      strip_prefix: ""
+      timeout_secs: 30
+
   # login-ui at the portal path-mount (ADR-0033 Phase 1 portal-on-apex).
   # The service bakes LOGIN_UI_PORTAL_BASE_PATH=/portal, emits every
   # URL under /portal, and wraps its mux in http.StripPrefix(/portal)
