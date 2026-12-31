@@ -347,6 +347,69 @@ routes:
       strip_prefix: ""
       timeout_secs: 30
 
+  # jk-locus — location-services monorepo. Six Fly apps, one per
+  # capability, sharing one Go module at jedi-knights/jk-locus. Each
+  # route is path-mounted on the apex so consumers can call the
+  # surface as `https://jedi-knights.tech/<svc>/...`. `strip_prefix:
+  # ""` keeps the full path intact — the services bind their own
+  # `/places/*`, `/geocoder/*`, etc. patterns server-side.
+  #
+  # Timeout profile is per-engine, not uniform: Overpass and the
+  # (planned) Valhalla stack can take tens of seconds on a cold
+  # query; Nominatim and the offline tz lookup return in ~1s.
+  #
+  # Three of the six services (routing, matrix, isochrone) return
+  # 501 with a roadmap body in v1 and will scale from zero; the
+  # route exists so the surface is reserved and so the Fly app name
+  # is claimed before any other service can collide with it.
+  - name: "jk-locus-places"
+    match:
+      path_prefix: "/places"
+    upstream:
+      url: "http://jk-locus-places.internal:8080"
+      strip_prefix: ""
+      timeout_secs: 30
+
+  - name: "jk-locus-geocoder"
+    match:
+      path_prefix: "/geocoder"
+    upstream:
+      url: "http://jk-locus-geocoder.internal:8080"
+      strip_prefix: ""
+      timeout_secs: 10
+
+  - name: "jk-locus-tz"
+    match:
+      path_prefix: "/tz"
+    upstream:
+      url: "http://jk-locus-tz.internal:8080"
+      strip_prefix: ""
+      timeout_secs: 10
+
+  - name: "jk-locus-routing"
+    match:
+      path_prefix: "/routing"
+    upstream:
+      url: "http://jk-locus-routing.internal:8080"
+      strip_prefix: ""
+      timeout_secs: 30
+
+  - name: "jk-locus-matrix"
+    match:
+      path_prefix: "/matrix"
+    upstream:
+      url: "http://jk-locus-matrix.internal:8080"
+      strip_prefix: ""
+      timeout_secs: 30
+
+  - name: "jk-locus-isochrone"
+    match:
+      path_prefix: "/isochrone"
+    upstream:
+      url: "http://jk-locus-isochrone.internal:8080"
+      strip_prefix: ""
+      timeout_secs: 30
+
   # Apex catch-all — jedi-knights.tech's Hugo static site, served from
   # jk-apex (caddy:alpine) over 6PN. Longest-prefix-wins sort places
   # this last; every path not matched by a more-specific route above
